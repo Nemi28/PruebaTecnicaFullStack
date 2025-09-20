@@ -229,6 +229,11 @@ export default function Home() {
     Array.isArray(favorites) ? favorites.length : 0
   , [favorites]);
 
+  // Personaje para mobile (toma el primero disponible)
+  const mobileCharacter = useMemo(() => characters[0] || null, [characters]);
+
+
+
   // Estado de carga inicial
   if (loading && characters.length === 0) {
     return (
@@ -380,29 +385,108 @@ export default function Home() {
       </div>
 
       <main className="max-w-6xl mx-auto">
-        {/* Título dinámico con hover */}
-        <div className="mb-8 min-h-[80px] flex items-center">
-          {hoveredCharacter ? (
-            <div className="flex items-center gap-4 animate-fade-in">
-              <div className="relative w-16 h-16 rounded-full overflow-hidden border-4 border-cyan-400 shadow-lg">
-                <Image
-                  src={hoveredCharacter.image}
-                  alt={hoveredCharacter.name}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  {hoveredCharacter.name}
-                </h1>
+        {/* Título con fondo completo de pantalla */}
+        <div className="relative -mx-6 mb-8">
+          {/* Contenedor de fondo */}
+          <div 
+            className="relative h-32 md:h-40 bg-cover bg-center overflow-hidden transition-all duration-300 bg-gradient-to-r from-blue-600 to-purple-600 md:bg-gradient-to-r md:from-blue-600 md:to-purple-600"
+            style={{
+              backgroundImage: hoveredCharacter 
+                ? `url(${hoveredCharacter.image})` 
+                : (mobileCharacter ? `url(${mobileCharacter.image})` : 'none')
+            }}
+          >
+            {/* Overlay oscuro para mejor legibilidad */}
+            <div className="absolute inset-0 bg-black bg-opacity-50 md:bg-opacity-0 md:bg-transparent"></div>
+            <div className={`absolute inset-0 bg-black ${hoveredCharacter ? 'bg-opacity-50' : 'bg-opacity-0'} hidden md:block`}></div>
+            
+            {/* Filtro blur para el fondo */}
+            <div className="absolute inset-0 bg-cover bg-center filter blur-sm scale-110 md:hidden"
+              style={{
+                backgroundImage: mobileCharacter ? `url(${mobileCharacter.image})` : 'none'
+              }}>
+            </div>
+            <div className={`absolute inset-0 bg-cover bg-center filter blur-sm scale-110 hidden md:block ${hoveredCharacter ? 'block' : 'hidden'}`}
+              style={{
+                backgroundImage: hoveredCharacter ? `url(${hoveredCharacter.image})` : 'none'
+              }}>
+            </div>
+            
+            {/* Contenido del título */}
+            <div className="relative z-10 h-full flex items-center px-6">
+              <div className="max-w-6xl mx-auto w-full">
+                {hoveredCharacter ? (
+                  <div className="flex items-center gap-4 animate-fade-in">
+                    <div className="relative w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-4 border-cyan-400 shadow-lg">
+                      <Image
+                        src={hoveredCharacter.image}
+                        alt={hoveredCharacter.name}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <div>
+                      <h1 className="text-2xl md:text-3xl font-bold text-white drop-shadow-lg">
+                        {hoveredCharacter.name}
+                      </h1>
+                      <p className="text-cyan-300 text-sm md:text-base">
+                        {hoveredCharacter.species} • {hoveredCharacter.status}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* Vista mobile: muestra primer personaje */}
+                    <div className="block md:hidden">
+                      {mobileCharacter ? (
+                        <div className="flex items-center gap-4">
+                          <div className="relative w-16 h-16 rounded-full overflow-hidden border-4 border-cyan-400 shadow-lg">
+                            <Image
+                              src={mobileCharacter.image}
+                              alt={mobileCharacter.name}
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                          <div>
+                            <h1 className="text-2xl font-bold text-white drop-shadow-lg">
+                              {mobileCharacter.name}
+                            </h1>
+                            <p className="text-cyan-300 text-sm">
+                              {mobileCharacter.species} • {mobileCharacter.status}
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-center">
+                          <h1 className="text-2xl font-bold text-white drop-shadow-lg">
+                            RICK & MORTY
+                          </h1>
+                          <p className="text-cyan-300 text-sm">
+                            Explora el multiverso de personajes
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Vista desktop: título genérico centrado */}
+                    <div className="hidden md:block">
+                      <div className="flex items-center justify-center w-full">
+                        <div className="text-center">
+                          <h1 className="text-3xl md:text-4xl font-bold text-white drop-shadow-lg mb-2">
+                            RICK & MORTY
+                          </h1>
+                          <p className="text-cyan-300 text-lg md:text-xl">
+                            Explora el multiverso de personajes
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
-          ) : (
-            <h1 className="text-2xl font-bold text-gray-900">
-              Rick and Morty
-            </h1>
-          )}
+          </div>
         </div>
 
         {/* Componente de búsqueda y filtro */}
@@ -472,7 +556,7 @@ export default function Home() {
         <div className="mt-16">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-gray-900">
-              FAVORITOS 
+              FAVORITOS ({favoritesCount})
             </h2>
             {favIsLoading && (
               <div className="flex items-center gap-2 text-gray-500">
